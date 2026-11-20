@@ -1,0 +1,20 @@
+(node:22834) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Browser checkpoint: initial
+Browser checkpoint: repair
+node:internal/modules/run_main:104
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for getByText('Guided practice', { exact: true }) to be visible[22m
+
+    at /Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/browser.mjs:149:60 {
+  log: [
+    "  - waiting for getByText('Guided practice', { exact: true }) to be visible"
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v23.5.0

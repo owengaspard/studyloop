@@ -1,0 +1,321 @@
+
+> studyloop@0.1.0 test
+> node --test tests/*.test.js
+
+(node:16277) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Studyloop response error: {
+  model: 'test/model',
+  attempt: 1,
+  message: 'Schema mismatch: correct: Invalid input: expected boolean, received string; misconception: Invalid input: expected string, received undefined; evidence: Invalid input: expected string, received undefined; solution: Invalid input: expected string, received undefined'
+}
+Studyloop response error: {
+  model: 'test/model',
+  attempt: 2,
+  message: 'Model returned empty structured content.'
+}
+OpenRouter API error: {
+  status: 429,
+  model: 'test/model',
+  details: 'secret upstream details'
+}
+Studyloop response error: {
+  model: 'test/model',
+  attempt: 1,
+  message: 'OpenRouter request failed (429).'
+}
+OpenRouter API error: { status: 404, model: 'retired/model:free', details: '{}' }
+Studyloop response error: {
+  model: 'retired/model:free',
+  attempt: 1,
+  message: 'OpenRouter request failed (404).'
+}
+✔ live planner consumes qualitative evidence and retrieves sources before generating a question (15.420542ms)
+✖ rejects unknown planner choices and malformed evaluation output (2.631083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /invalid structured/. Input:
+  
+  'Error: The model could not produce a valid structured response. Details: Model returned empty structured content.'
+  
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:97:3)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The model could not produce a valid structured response. Details: Model returned empty structured content.
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:300:9)
+        at async waitForActual (node:assert:840:5)
+        at async Function.rejects (node:assert:961:25)
+        at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:97:3)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    expected: /invalid structured/,
+    operator: 'rejects'
+  }
+
+✖ provider rate limiting returns actionable feedback without leaking its response body (1.155042ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: The model could not produce a valid structured response. Details: OpenRouter request failed (429).
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:109:3)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The model could not produce a valid structured response. Details: OpenRouter request failed (429).
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:300:9)
+        at async mapSourceConcepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/concepts.js:87:24)
+        at async Object.concepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:324:13)
+        at async waitForActual (node:assert:840:5)
+        at async Function.rejects (node:assert:961:25)
+        at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:109:3)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    operator: 'rejects'
+  }
+
+✔ retrieval prioritizes relevant source passages and bounds context (0.205542ms)
+✖ unavailable model errors explain how to recover without suggesting paid fallback (1.298083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /model is unavailable.*OPENROUTER_MODEL/i. Input:
+  
+  'Error: The model could not produce a valid structured response. Details: OpenRouter request failed (404).'
+  
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:131:3)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The model could not produce a valid structured response. Details: OpenRouter request failed (404).
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:300:9)
+        at async mapSourceConcepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/concepts.js:87:24)
+        at async Object.concepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:324:13)
+        at async waitForActual (node:assert:840:5)
+        at async Function.rejects (node:assert:961:25)
+        at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:131:3)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    expected: /model is unavailable.*OPENROUTER_MODEL/i,
+    operator: 'rejects'
+  }
+
+✖ sends token and provider-price limits and settles reported cost (2.551458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2400 !== 1200
+  
+      at TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:162:12)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2400,
+    expected: 1200,
+    operator: 'strictEqual'
+  }
+
+✖ exhausted budget prevents network calls and oversized individual requests fail before charging (1.186ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /too large/. Input:
+  
+  'Error: Request exceeds the 64 KB limit.'
+  
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:202:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Request exceeds the 64 KB limit.
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:126:11)
+        at Object.evaluate (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:529:11)
+        at file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:204:16
+        at waitForActual (node:assert:826:21)
+        at Function.rejects (node:assert:961:31)
+        at TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:202:18)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    expected: /too large/,
+    operator: 'rejects'
+  }
+
+(node:16278) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ creates courses and rejects blank names (54.393583ms)
+✔ demo study loop keeps answers private, saves evidence, rejects duplicate and foreign submissions (19.846ms)
+✔ upload validates file content and new courses require sources in live mode (21.121709ms)
+✔ provider failure does not create an attempt or lose the pending question (5.909417ms)
+✔ state survives reopening a SQLite file (3.810708ms)
+✔ live courses cannot start without sources (4.356083ms)
+✔ simultaneous duplicate answer submissions produce only one attempt (26.175833ms)
+✔ live source-to-feedback loop persists qualitative misconception evidence (8.365ms)
+✔ extracts text from PDF and rejects malformed PDFs and unsupported files (56.029208ms)
+✔ pasted notes become retrievable sources with title, validation, and course isolation (6.339083ms)
+✔ YouTube import saves transcript metadata and prevents duplicate downloads (4.08225ms)
+✔ failed YouTube imports and full courses do not save a link-only source (12.741916ms)
+✔ text sources obey per-source and course-wide character limits (94.013208ms)
+OpenRouter API error: { status: 503, model: 'test/model', details: '{}' }
+Studyloop response error: {
+  model: 'test/model',
+  attempt: 1,
+  message: 'OpenRouter request failed (503).'
+}
+✔ lecture-length video imports in full, maps late topics, and resumes saved sections after failure (32.107667ms)
+(node:16279) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reserves before requests and stops when the app budget is exhausted (5.441625ms)
+✔ settles actual usage and keeps uncertain requests conservatively charged (0.654292ms)
+✔ usage persists across reopening and invalid configuration fails closed (5.213834ms)
+✔ sections cover every character of a long Unicode source with bounded UTF-8 requests (3.122417ms)
+✔ concept mapping reads the end of a lecture and reuses cached sections (17.304334ms)
+✔ failed mapping resumes from serialized checkpoints instead of rebilling completed sections (7.2945ms)
+✔ many section outlines are combined using bounded merge requests (16.56025ms)
+✔ repeated topic names preserve distinct subtopics from later lecture sections (1.743166ms)
+✔ unseen concepts receive a diagnostic before repeats (0.4145ms)
+✔ mastery requires three consecutive correct answers and drops on errors (0.166583ms)
+✔ deterministic evaluator accepts x notation and fractions without accepting arbitrary text (0.258375ms)
+✔ demo generates varying, independently verifiable equations (0.196708ms)
+✔ misconception evidence is retained across correct responses (0.336958ms)
+(node:16282) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rename persists in list and deleting requires exact course-name confirmation (53.161917ms)
+✔ source removal cancels unanswered tasks and marks concept map stale without erasing history (15.804209ms)
+✔ confirmed reset clears study evidence but retains materials and concept IDs (8.914625ms)
+✔ source rebuild preserves matched concept evidence and old map on provider failure (17.416708ms)
+✔ hints are recorded on the server and assisted correct answers cannot advance mastery (8.433083ms)
+✔ export excludes source bodies and unanswered reference solutions (4.10175ms)
+✔ normalizes single-video YouTube links and rejects lookalike hosts and invalid IDs (1.06225ms)
+✔ imports actual caption text with source metadata instead of treating a URL as content (1.76225ms)
+✔ empty captions and provider failures offer a paste fallback, with bounded timeout (11.417917ms)
+✔ caption fetches cannot redirect to arbitrary destinations (0.585459ms)
+✔ prefers English captions and falls back to another available language (0.9775ms)
+✔ recovers feedback if the saved-answer response was lost (0.534584ms)
+✔ preserves the original error when no answer was committed (0.247459ms)
+(node:16285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ offline tutor demonstrates repair then a different transfer exercise (2.099833ms)
+✔ live planner cannot skip required repair to claim transfer mastery (11.290792ms)
+✔ mastered topics can be explicitly reviewed with an independent transfer task (0.276875ms)
+✔ an error leads to guided repair and a successful repair leads to transfer (0.553416ms)
+✔ mastery requires three independent correct answers including transfer (0.141292ms)
+✔ hints do not count as independent evidence and force a transfer check (0.104542ms)
+✔ legacy high scores need transfer evidence without losing history (0.0635ms)
+✔ repair candidates take priority over unrelated unseen concepts (0.369208ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 50
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 738.76725
+
+✖ failing tests:
+
+test at tests/agent.test.js:83:1
+✖ rejects unknown planner choices and malformed evaluation output (2.631083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /invalid structured/. Input:
+  
+  'Error: The model could not produce a valid structured response. Details: Model returned empty structured content.'
+  
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:97:3)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The model could not produce a valid structured response. Details: Model returned empty structured content.
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:300:9)
+        at async waitForActual (node:assert:840:5)
+        at async Function.rejects (node:assert:961:25)
+        at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:97:3)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    expected: /invalid structured/,
+    operator: 'rejects'
+  }
+
+test at tests/agent.test.js:102:1
+✖ provider rate limiting returns actionable feedback without leaking its response body (1.155042ms)
+  AssertionError [ERR_ASSERTION]: The validation function is expected to return "true". Received false
+  
+  Caught error:
+  
+  Error: The model could not produce a valid structured response. Details: OpenRouter request failed (429).
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:109:3)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The model could not produce a valid structured response. Details: OpenRouter request failed (429).
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:300:9)
+        at async mapSourceConcepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/concepts.js:87:24)
+        at async Object.concepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:324:13)
+        at async waitForActual (node:assert:840:5)
+        at async Function.rejects (node:assert:961:25)
+        at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:109:3)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    operator: 'rejects'
+  }
+
+test at tests/agent.test.js:125:1
+✖ unavailable model errors explain how to recover without suggesting paid fallback (1.298083ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /model is unavailable.*OPENROUTER_MODEL/i. Input:
+  
+  'Error: The model could not produce a valid structured response. Details: OpenRouter request failed (404).'
+  
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:131:3)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: The model could not produce a valid structured response. Details: OpenRouter request failed (404).
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:300:9)
+        at async mapSourceConcepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/concepts.js:87:24)
+        at async Object.concepts (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:324:13)
+        at async waitForActual (node:assert:840:5)
+        at async Function.rejects (node:assert:961:25)
+        at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:131:3)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    expected: /model is unavailable.*OPENROUTER_MODEL/i,
+    operator: 'rejects'
+  }
+
+test at tests/agent.test.js:136:1
+✖ sends token and provider-price limits and settles reported cost (2.551458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2400 !== 1200
+  
+      at TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:162:12)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2400,
+    expected: 1200,
+    operator: 'strictEqual'
+  }
+
+test at tests/agent.test.js:173:1
+✖ exhausted budget prevents network calls and oversized individual requests fail before charging (1.186ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /too large/. Input:
+  
+  'Error: Request exceeds the 64 KB limit.'
+  
+      at async TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:202:5)
+      at async Test.run (node:internal/test_runner/test:932:9)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:629:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: Request exceeds the 64 KB limit.
+        at call (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:126:11)
+        at Object.evaluate (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/server/agent.js:529:11)
+        at file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:204:16
+        at waitForActual (node:assert:826:21)
+        at Function.rejects (node:assert:961:31)
+        at TestContext.<anonymous> (file:///Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/agent.test.js:202:18)
+        at async Test.run (node:internal/test_runner/test:932:9)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:629:7),
+    expected: /too large/,
+    operator: 'rejects'
+  }

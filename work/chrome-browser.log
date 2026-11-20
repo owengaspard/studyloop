@@ -1,0 +1,16 @@
+(node:16553) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/modules/run_main:104
+    triggerUncaughtException(
+    ^
+
+locator.inputValue: Timeout 10000ms exceeded.
+Call log:
+[2m  - waiting for locator('select[aria-label="Select course"]')[22m
+
+    at /Users/owengaspard/Documents/Codex/2026-10-22/hel/outputs/studyloop/tests/browser.mjs:56:6 {
+  log: [ `  - waiting for locator('select[aria-label="Select course"]')` ],
+  name: 'TimeoutError'
+}
+
+Node.js v23.5.0

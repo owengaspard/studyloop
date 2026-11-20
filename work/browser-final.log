@@ -1,0 +1,24 @@
+
+> studyloop@0.1.0 test:e2e
+> npm run build && node tests/browser.mjs
+
+
+> studyloop@0.1.0 build
+> vite build
+
+vite v8.3.5 building client environment for production...
+transforming...
+✓ 1942 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.75 kB │ gzip:  0.44 kB
+dist/assets/index-3XKa3RrW.css   42.35 kB │ gzip:  9.66 kB
+dist/assets/index-C35cKwP8.js   272.53 kB │ gzip: 84.07 kB
+
+✓ built in 198ms
+(node:16332) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Browser checkpoint: initial
+Browser checkpoint: repair
+Browser checkpoint: transfer passed
+PASS: browser study loop, saved-response recovery, knowledge evidence, history, course creation, upload, switching, mobile layout and dialog.

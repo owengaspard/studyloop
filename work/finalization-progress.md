@@ -1,0 +1,8 @@
+# Finalization progress — docs/finalization-plan.md
+Baseline: 41 tests pass on November 20. User selected tutoring-agent approach and requested course management, learning flow, clarity and presentation readiness. Preserve previous operating preferences. Execute the authorized finishing scope inline.
+Pre-flight: tutor policy feeds agent task restrictions, API evaluation and UI mastery display; shared action names and task.kind must stay consistent. Existing API helper is POST-oriented, so management mutations use explicit POST action routes. No runtime dependencies required.
+Tasks 1–3 implemented: tutor policy and agent constraints, management APIs, server-recorded hints, safe exports. 55 unit/API tests pass. CourseManager delegated as separate file ownership; main tutoring UI integration includes existing TutorEvidence component. Duplicate integration remnants found by build and removed. Browser dependency reinstalled for isolated tests; user's app processes untouched. No real paid calls.
+
+Completed: 55 unit/API tests; production build; isolated browser rehearsal covering error→repair→transfer, lost response recovery, management, reset and export. Read-only review found no server defects. User additionally requested Academic-style dashboard and focused lesson reference: implemented with real data and responsive teal visual system. No real paid provider calls or running-app management.
+
+Latest verification: UI build and browser pass. Concurrent provider-client changes detected in server/agent.js; current suite 50/55, five older provider error/pricing contract tests fail. Preserve those edits rather than overwrite them as part of UI work. Full finalization remains pending provider-contract reconciliation.

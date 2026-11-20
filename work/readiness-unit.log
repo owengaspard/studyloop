@@ -1,0 +1,91 @@
+
+> studyloop@0.1.0 test
+> node --test tests/*.test.js
+
+(node:23833) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ live planner consumes qualitative evidence and retrieves sources before generating a question (17.408291ms)
+✔ rejects unknown planner choices and malformed evaluation output (2.113709ms)
+✔ provider rate limiting returns actionable feedback without leaking its response body (1.12225ms)
+✔ retrieval prioritizes relevant source passages and bounds context (0.085667ms)
+✔ unavailable model errors explain how to recover without suggesting paid fallback (0.421875ms)
+✔ sends token and provider-price limits and settles reported cost (1.306125ms)
+✔ exhausted budget prevents network calls and oversized individual requests fail before charging (2.313167ms)
+(node:23834) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ creates courses and rejects blank names (44.260833ms)
+✔ demo study loop keeps answers private, saves evidence, rejects duplicate and foreign submissions (18.044042ms)
+✔ upload validates file content and new courses require sources in live mode (20.912542ms)
+✔ provider failure does not create an attempt or lose the pending question (6.273292ms)
+✔ state survives reopening a SQLite file (3.42825ms)
+✔ live courses cannot start without sources (5.154875ms)
+✔ simultaneous duplicate answer submissions produce only one attempt (29.016208ms)
+✔ live source-to-feedback loop persists qualitative misconception evidence (9.393792ms)
+✔ extracts text from PDF and rejects malformed PDFs and unsupported files (50.357709ms)
+✔ pasted notes become retrievable sources with title, validation, and course isolation (7.116833ms)
+✔ YouTube import saves transcript metadata and prevents duplicate downloads (5.272125ms)
+✔ failed YouTube imports and full courses do not save a link-only source (12.210583ms)
+✔ text sources obey per-source and course-wide character limits (95.725625ms)
+✔ lecture-length video imports in full, maps late topics, and resumes saved sections after failure (32.288125ms)
+(node:23835) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reserves before requests and stops when the app budget is exhausted (5.323125ms)
+✔ settles actual usage and keeps uncertain requests conservatively charged (0.284333ms)
+✔ usage persists across reopening and invalid configuration fails closed (5.177625ms)
+✔ sections cover every character of a long Unicode source with bounded UTF-8 requests (2.9115ms)
+✔ concept mapping reads the end of a lecture and reuses cached sections (8.098084ms)
+✔ failed mapping resumes from serialized checkpoints instead of rebilling completed sections (6.954833ms)
+✔ many section outlines are combined using bounded merge requests (21.0225ms)
+✔ repeated topic names preserve distinct subtopics from later lecture sections (2.957125ms)
+✔ unseen concepts receive a diagnostic before repeats (0.400042ms)
+✔ mastery requires three consecutive correct answers and drops on errors (0.156041ms)
+✔ deterministic evaluator accepts x notation and fractions without accepting arbitrary text (0.251375ms)
+✔ demo generates varying, independently verifiable equations (0.189834ms)
+✔ misconception evidence is retained across correct responses (0.326833ms)
+(node:23838) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rename persists in list and deleting requires exact course-name confirmation (55.427292ms)
+✔ source removal cancels unanswered tasks and marks concept map stale without erasing history (13.090792ms)
+✔ confirmed reset clears study evidence but retains materials and concept IDs (7.913292ms)
+✔ source rebuild preserves matched concept evidence and old map on provider failure (18.902375ms)
+✔ hints are recorded on the server and assisted correct answers cannot advance mastery (9.18225ms)
+✔ export excludes source bodies and unanswered reference solutions (3.781167ms)
+✔ normalizes single-video YouTube links and rejects lookalike hosts and invalid IDs (1.1235ms)
+✔ imports actual caption text with source metadata instead of treating a URL as content (1.957666ms)
+✔ empty captions and provider failures offer a paste fallback, with bounded timeout (11.968625ms)
+✔ caption fetches cannot redirect to arbitrary destinations (0.495542ms)
+✔ prefers English captions and falls back to another available language (1.02625ms)
+(node:23840) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ rate limits are actionable, honor retry delay, and are not automatically retried (14.593584ms)
+✔ network and timeout failures keep uncertain usage reserved, without retries (0.596125ms)
+✔ a paid malformed response can repair once; both calls are accounted and price capped (3.245083ms)
+✔ an error inside HTTP 200 is not mistaken for a valid generated answer or retried (0.61575ms)
+✔ price/request limits and invalid configuration fail before network or reservation (1.015125ms)
+✔ explicit free-only price ceilings are accepted (0.457292ms)
+✔ repeated invalid output is bounded and does not leak response text (0.673875ms)
+✔ recovers feedback if the saved-answer response was lost (1.027709ms)
+✔ preserves the original error when no answer was committed (0.545875ms)
+✔ drafts survive course changes and are scoped to the pending question (0.539917ms)
+✔ draft failures are nonfatal and empty or malformed drafts cannot restore stale text (0.140833ms)
+✔ milestones acknowledge assistance and transfer without awarding mastery (0.1995ms)
+✔ new-topic milestones do not borrow achievements from the previous topic (0.062083ms)
+✔ question copy removes only redundant task prefixes (3.58475ms)
+(node:23843) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ offline tutor demonstrates repair then a different transfer exercise (2.096542ms)
+✔ live planner cannot skip required repair to claim transfer mastery (10.519917ms)
+✔ mastered topics can be explicitly reviewed with an independent transfer task (0.192667ms)
+✔ an error leads to guided repair and a successful repair leads to transfer (0.491834ms)
+✔ mastery requires three independent correct answers including transfer (0.144042ms)
+✔ hints do not count as independent evidence and force a transfer check (0.107708ms)
+✔ legacy high scores need transfer evidence without losing history (0.061709ms)
+✔ repair candidates take priority over unrelated unseen concepts (0.410292ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 653.645208

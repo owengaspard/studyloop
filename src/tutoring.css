@@ -1,0 +1,240 @@
+.task-role {
+  font-size: 10px;
+  color: #5974a6;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 13px;
+}
+.task-role:before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8ca8df;
+}
+.teaching-panel {
+  background: #f0f6f3;
+  border: 1px solid #dfebe4;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 0 0 24px;
+}
+.tutor-eyebrow {
+  font-size: 10px;
+  color: #678c7b;
+}
+.teaching-panel h3 {
+  font-size: 16px;
+  font-weight: 550;
+  margin: 8px 0 10px;
+  color: #416a58;
+}
+.teaching-panel p {
+  font-size: 12px;
+  line-height: 1.9;
+  color: #6e8c7d;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.teaching-example {
+  border-left: 2px solid #a9c6b7;
+  padding-left: 13px;
+  margin: 15px 0;
+}
+.teaching-example strong {
+  font-size: 10px;
+  font-weight: 600;
+  color: #5f8270;
+}
+.teaching-panel small {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #8ba396;
+}
+.tutor-evidence {
+  border: 1px solid #e1e8f3;
+  background: #fff;
+  border-radius: 9px;
+  margin-top: 21px;
+  padding: 21px 23px;
+}
+.tutor-trail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.tutor-trail-header h3 {
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0;
+}
+.tutor-trail-header > span {
+  font-size: 9px;
+  color: #9aa7bb;
+}
+.tutor-stages {
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+  padding: 0;
+  margin: 19px 0;
+  gap: 12px;
+}
+.tutor-stages li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 10px;
+  color: #a0acc1;
+  border-bottom: 2px solid #edf1f7;
+  padding-bottom: 10px;
+}
+.tutor-stages li > span {
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #f0f3f8;
+}
+.tutor-stages .current {
+  color: #476bc5;
+  border-color: #89a5e5;
+}
+.tutor-stages .current > span {
+  background: #e9effd;
+}
+.tutor-stages .done {
+  color: #629680;
+  border-color: #9fc9b6;
+}
+.tutor-stages .done > span {
+  background: #edf6f1;
+}
+.tutor-trail-details {
+  display: grid;
+  gap: 12px;
+}
+.tutor-trail-details strong {
+  font-size: 10px;
+  font-weight: 600;
+  color: #6e82a7;
+}
+.tutor-trail-details p {
+  font-size: 11px;
+  color: #8a98b0;
+  line-height: 1.8;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+.diagnosis-label {
+  font-size: 10px !important;
+  color: #8e9eb8 !important;
+  line-height: 1.8 !important;
+  margin: 14px 0 !important;
+}
+.assistance-note {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #8c9bb2;
+  background: #f4f7fc;
+  padding: 12px;
+  border-radius: 5px;
+}
+.source-stale-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 17px;
+  background: #f8f3e7;
+  border: 1px solid #eee2c7;
+  border-radius: 7px;
+  margin-bottom: 20px;
+  font-size: 11px;
+  color: #9d865b;
+  line-height: 1.8;
+}
+.source-stale-banner button {
+  flex-shrink: 0;
+  color: #7f6b43;
+  font-size: 11px;
+  text-decoration: underline;
+}
+.record-meta {
+  font-size: 10px !important;
+  color: #8b9ebd;
+}
+.empty-panel .primary {
+  margin-top: 12px;
+}
+.review-button {
+  margin: 8px auto 0;
+}
+.history-export {
+  display: inline-flex;
+  font-size: 11px;
+  color: #617fae;
+  margin: 0 0 18px;
+  text-underline-offset: 3px;
+}
+html[data-theme='dark'] .teaching-panel {
+  background: #19382f;
+  border-color: #2b5748;
+}
+html[data-theme='dark'] .teaching-panel h3 {
+  color: #9bd1b8;
+}
+html[data-theme='dark'] .teaching-panel p,
+html[data-theme='dark'] .teaching-panel small,
+html[data-theme='dark'] .tutor-trail-details p {
+  color: #abc4b7;
+}
+html[data-theme='dark'] .tutor-evidence {
+  background: #1b1b1b;
+  border-color: #393939;
+}
+html[data-theme='dark'] .source-stale-banner {
+  background: #3a3225;
+  border-color: #665536;
+  color: #d7bc7e;
+}
+@media (max-width: 650px) {
+  .tutor-evidence {
+    padding: 19px;
+  }
+  .tutor-trail-header {
+    align-items: start;
+  }
+  .tutor-trail-header > span {
+    max-width: 45%;
+    text-align: right;
+    line-height: 1.6;
+  }
+  .tutor-stages {
+    gap: 9px;
+  }
+  .tutor-stages li {
+    gap: 5px;
+    font-size: 9px;
+  }
+  .source-stale-banner {
+    align-items: start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .teaching-panel {
+    padding: 15px;
+  }
+  .nav-item {
+    font-size: 8px;
+  }
+  .teaching-panel h3 {
+    font-size: 15px;
+  }
+}
