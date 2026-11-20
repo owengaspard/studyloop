@@ -1,0 +1,19 @@
+name: studyloop
+
+services:
+  studyloop:
+    container_name: studyloop
+    image: studyloop:latest
+    build:
+      context: .
+    restart: unless-stopped
+    volumes:
+      - ./data:/app/data
+    ports:
+      - 3001:3001
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+volumes:
+  studyloop-data:
