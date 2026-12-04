@@ -1776,4 +1776,126 @@ html[data-theme='dark'] .empty-panel {
 .concept-item.mastered .progress-track > span {
   background: #70af95;
 }
-.source-inputs{margin:0 0 8px}.source-tabs{display:flex;gap:5px;border-bottom:1px solid var(--line);margin-bottom:21px}.source-tabs button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 15px;color:#8795ae;font-size:12px;border-bottom:2px solid transparent;margin-bottom:-1px}.source-tabs button[aria-selected=true]{color:var(--blue);border-color:var(--blue);font-weight:600}.source-tabs button:hover{background:#f6f8fd}.source-form{padding:2px 0 5px}.source-form>label:not(:first-child){margin-top:19px}.source-form textarea{min-height:150px}.source-help{font-size:12px;line-height:1.8;color:var(--muted);margin:0 0 20px}.source-form-footer{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:17px}.source-form-footer>small{font-size:10px;line-height:1.8;color:#91a0b8}.source-form-footer>.primary{flex-shrink:0}.optional-label{font-size:10px;font-weight:400;color:#9ba7ba;margin-left:6px}.transcript-fallback{font-size:11px;line-height:1.9;color:#8d9bb1;border-top:1px solid var(--line);margin-top:21px;padding-top:15px}.transcript-fallback button{color:#5879ba;font-size:11px;text-decoration:underline;text-underline-offset:3px;padding:0}.material-source-link{display:inline-block;font-size:10px;color:var(--blue);margin-left:10px;text-underline-offset:3px}.source-limit{font-size:12px;color:#a07949;line-height:1.8;background:#faf4e9;border-radius:5px;padding:12px}.source-panel{min-width:0}@media(max-width:650px){.source-tabs{gap:0}.source-tabs button{flex:1;padding:12px 5px;font-size:10px;gap:5px}.source-tabs button svg{width:14px}.source-form-footer{align-items:flex-start;flex-direction:column;gap:12px}.source-form-footer .primary{align-self:flex-end}.material-source-link{display:block;margin:5px 0 0}}
+.source-inputs {
+  margin: 0 0 8px;
+}
+.source-tabs {
+  display: flex;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 21px;
+}
+.source-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 15px;
+  color: #8795ae;
+  font-size: 12px;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.source-tabs button[aria-selected='true'] {
+  color: var(--blue);
+  border-color: var(--blue);
+  font-weight: 600;
+}
+.source-tabs button:hover {
+  background: #f6f8fd;
+}
+.source-form {
+  padding: 2px 0 5px;
+}
+.source-form > label:not(:first-child) {
+  margin-top: 19px;
+}
+.source-form textarea {
+  min-height: 150px;
+}
+.source-help {
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--muted);
+  margin: 0 0 20px;
+}
+.source-form-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-top: 17px;
+}
+.source-form-footer > small {
+  font-size: 10px;
+  line-height: 1.8;
+  color: #91a0b8;
+}
+.source-form-footer > .primary {
+  flex-shrink: 0;
+}
+.optional-label {
+  font-size: 10px;
+  font-weight: 400;
+  color: #9ba7ba;
+  margin-left: 6px;
+}
+.transcript-fallback {
+  font-size: 11px;
+  line-height: 1.9;
+  color: #8d9bb1;
+  border-top: 1px solid var(--line);
+  margin-top: 21px;
+  padding-top: 15px;
+}
+.transcript-fallback button {
+  color: #5879ba;
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+.material-source-link {
+  display: inline-block;
+  font-size: 10px;
+  color: var(--blue);
+  margin-left: 10px;
+  text-underline-offset: 3px;
+}
+.source-limit {
+  font-size: 12px;
+  color: #a07949;
+  line-height: 1.8;
+  background: #faf4e9;
+  border-radius: 5px;
+  padding: 12px;
+}
+.source-panel {
+  min-width: 0;
+}
+@media (max-width: 650px) {
+  .source-tabs {
+    gap: 0;
+  }
+  .source-tabs button {
+    flex: 1;
+    padding: 12px 5px;
+    font-size: 10px;
+    gap: 5px;
+  }
+  .source-tabs button svg {
+    width: 14px;
+  }
+  .source-form-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .source-form-footer .primary {
+    align-self: flex-end;
+  }
+  .material-source-link {
+    display: block;
+    margin: 5px 0 0;
+  }
+}

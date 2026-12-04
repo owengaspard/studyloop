@@ -8,6 +8,7 @@ import {
   ChevronDown,
   ChevronRight,
   FileText,
+  FolderOpen,
   GraduationCap,
   Layers,
   Lightbulb,
@@ -20,9 +21,18 @@ import {
   Moon,
 } from 'lucide-react';
 import './styles.css';
+import { MAX_SOURCES } from '../shared/limits.js';
 import { submitWithRecovery } from './study-api.js';
 import MaterialInputs from './MaterialInputs.jsx';
 import Dashboard from './Dashboard.jsx';
+import CourseTopics from './CourseTopics.jsx';
+import {
+  ExamScope,
+  ExamProgress,
+  ExamRecommendation,
+  ExamFeedback,
+  OtherCourseTopics,
+} from './ExamReadiness.jsx';
 import CourseManager from './CourseManager.jsx';
 import { isMastered, taskLabel } from '../shared/tutoring.js';
 import TutorEvidence, { TeachingPanel, Diagnosis } from './TutorEvidence.jsx';
@@ -33,6 +43,15 @@ import useAnswerDraft from './useAnswerDraft.js';
 import { nextLearningStep } from './learning-status.js';
 import { questionText } from '../shared/question-copy.js';
 import './accessibility.css';
+import {
+  browserStorage,
+  readWorkspace,
+  saveWorkspace,
+  restoredWorkspace,
+  savedFeedback,
+  readDarkMode,
+  saveDarkMode,
+} from './workspace-state.js';
 async function api(path, body) {
   const response = await fetch(
     `/api${path}`,
@@ -59,7 +78,8 @@ async function api(path, body) {
 }
 function App() {
   const [courses, setCourses] = useState([]),
-    [course, setCourse] = useState(null),
+    [activeCourse, setActiveCourse] = useState(null),
+    [study, setStudy] = useState(null),
     [status, setStatus] = useState(null),
     [busy, setBusy] = useState(''),
     [error, setError] = useState(''),
@@ -69,12 +89,16 @@ function App() {
     [feedback, setFeedback] = useState(null),
     [showHint, setShowHint] = useState(false),
     [indexProgress, setIndexProgress] = useState(null),
-    [darkMode, setDarkMode] = useState(
-      () =>
-        localStorage.getItem('studyloop-theme') === 'dark' ||
-        (!localStorage.getItem('studyloop-theme') &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches),
+    [darkMode, setDarkMode] = useState(() =>
+      readDarkMode(
+        browserStorage,
+        window.matchMedia('(prefers-color-scheme: dark)').matches,
+      ),
     );
+  const course = study || activeCourse;
+  const coursePath = activeCourse ? `/courses/${activeCourse.id}` : '';
+  const studyPath = study ? `${coursePath}/study/${study.scope}` : coursePath;
+  const readOnlyMaterials = study && study.studyKind !== 'topic';
   const { answer, work, setAnswer, setWork, draftStatus, clearCourseDrafts } =
     useAnswerDraft(course?.id, course?.question?.id);
   const answerRef = useRef(null),
@@ -82,8 +106,12 @@ function App() {
     modalRef = useRef(null);
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
-    localStorage.setItem('studyloop-theme', darkMode ? 'dark' : 'light');
+    saveDarkMode(browserStorage, darkMode);
   }, [darkMode]);
+  useEffect(() => {
+    if (activeCourse)
+      saveWorkspace(browserStorage, activeCourse.id, tab, study?.scope);
+  }, [activeCourse?.id, study?.scope, tab]);
   useEffect(() => {
     if (!creating) return;
     const previous = document.activeElement;
@@ -138,15 +166,44 @@ function App() {
     }
   }
   function accept(c) {
-    setCourse(c);
-    setCourses((old) => old.map((x) => (x.id === c.id ? c : x)));
+    if (c.scope) {
+      setStudy(c);
+    } else {
+      setActiveCourse(c);
+      setCourses((old) => old.map((item) => (item.id === c.id ? c : item)));
+    }
+  }
+  function showStudy(value, fallback = activeCourse) {
+    setStudy(value);
+    setFeedback(savedFeedback(value || fallback));
+    setShowHint(false);
   }
   async function load() {
     await run('Loading', async () => {
       const [data, s] = await Promise.all([api('/courses'), api('/status')]);
+      const saved = readWorkspace(browserStorage);
+      const restored = restoredWorkspace(data.courses, saved);
+      let destination = restored.tab;
+      let scope = null;
+      if (
+        restored.course?.id === saved?.courseId &&
+        saved?.scope &&
+        ['practice', 'materials', 'history', 'knowledge'].includes(destination)
+      ) {
+        try {
+          scope = await api(
+            `/courses/${restored.course.id}/study/${saved.scope}`,
+          );
+        } catch (error) {
+          destination = 'topics';
+          setError(error.message);
+        }
+      }
       setCourses(data.courses);
       setStatus(s);
-      setCourse(data.courses[0] || null);
+      setActiveCourse(restored.course);
+      showStudy(scope, restored.course);
+      setTab(destination);
     });
   }
   useEffect(() => {
@@ -163,7 +220,7 @@ function App() {
       if (inFlight) return;
       inFlight = true;
       try {
-        const data = await api(`/courses/${course.id}`);
+        const data = await api(studyPath);
         if (!stopped) setIndexProgress(data.indexing);
       } catch {
       } finally {
@@ -176,29 +233,90 @@ function App() {
       stopped = true;
       clearInterval(timer);
     };
-  }, [busy, course?.id]);
+  }, [busy, studyPath]);
   const busyText =
     busy === 'Preparing practice' && indexProgress?.status === 'running'
       ? `${indexProgress.phase === 'reading' ? 'Reading lecture sections' : 'Organizing topics'}: ${indexProgress.completed} / ${indexProgress.total}`
       : busy;
-  async function changeCourse(id) {
+  async function openCourse(id) {
+    if (busy) return;
     await run('Loading course', async () => {
-      const c = await api(`/courses/${id}`);
-      setCourse(c);
-      setFeedback(null);
-      setShowHint(false);
+      const selected = await api(`/courses/${id}`);
+      accept(selected);
+      showStudy(null, selected);
+      setTab('topics');
     });
   }
+  async function navigate(destination) {
+    if (busy) return;
+    if (!study || !['home', 'topics', 'manage'].includes(destination)) {
+      setTab(destination);
+      return;
+    }
+    await run('Opening course', async () => {
+      // Reload counts after editing topic materials before returning to the course.
+      const updated = await api(coursePath);
+      accept(updated);
+      showStudy(null, updated);
+      setTab(destination);
+    });
+  }
+  async function openStudy(scope, destination) {
+    if (busy) return;
+    await run('Opening study topic', async () => {
+      showStudy(await api(`${coursePath}/study/${scope}`));
+      setTab(destination);
+    });
+  }
+  async function createStudyTopic(name, topicIds) {
+    let saved = false;
+    await run('Saving topic', async () => {
+      const data = await api(`${coursePath}/topics`, { name, topicIds });
+      accept(data.course);
+      saved = true;
+      if (data.topic.kind === 'topic') {
+        showStudy(await api(`${coursePath}/study/${data.topic.id}`));
+        setTab('materials');
+      }
+    });
+    return saved;
+  }
   async function next(options = {}) {
+    let saved = false;
     await run('Preparing practice', async () => {
-      const data = await api(`/courses/${course.id}/next`, {
+      const data = await api(`${studyPath}/next`, {
         review: Boolean(options?.review),
+        ...(options?.objectiveId ? { objectiveId: options.objectiveId } : {}),
       });
       accept(data.course);
       setFeedback(null);
       setShowHint(false);
       setTimeout(() => answerRef.current?.focus({ preventScroll: true }), 50);
+      saved = true;
     });
+    return saved;
+  }
+  async function startExamPractice(options) {
+    if (await next(options)) setTab('practice');
+  }
+  async function examAction(action, body) {
+    let saved = false;
+    await run(
+      action === 'propose' ? 'Proposing exam checklist' : 'Saving exam scope',
+      async () => {
+        accept(await api(`${coursePath}/exam/${action}`, body));
+        saved = true;
+      },
+    );
+    return saved;
+  }
+  function continueLearning() {
+    const r = course.readiness?.recommendation;
+    if (r && ['materials', 'coverage'].includes(r.action)) setTab('materials');
+    else
+      next(
+        r ? { objectiveId: r.objectiveId, review: r.action === 'review' } : {},
+      );
   }
   async function revealHint() {
     if (showHint) {
@@ -210,7 +328,7 @@ function App() {
       return;
     }
     await run('Opening hint', async () => {
-      const data = await api(`/courses/${course.id}/hint`, {
+      const data = await api(`${studyPath}/hint`, {
         questionId: course.question.id,
       });
       accept(data.course);
@@ -224,14 +342,22 @@ function App() {
       async () => {
         const path =
           action === 'remove-source'
-            ? `/courses/${course.id}/materials/${body.materialId}/remove`
-            : `/courses/${course.id}/${action}`;
+            ? `${studyPath}/materials/${body.materialId}/remove`
+            : `${studyPath}/${action}`;
         const data = await api(path, body);
+        if (action === 'delete' || action === 'reset') {
+          for (const id of [
+            course.id,
+            `${course.id}-review`,
+            ...course.studyTopics.map((topic) => topic.id),
+          ])
+            clearCourseDrafts(id);
+        }
         if (action === 'delete') {
-          clearCourseDrafts(course.id);
           const list = await api('/courses');
           setCourses(list.courses);
-          setCourse(list.courses[0] || null);
+          setActiveCourse(list.courses[0] || null);
+          setTab(list.courses.length ? 'topics' : 'home');
         } else accept(data);
         setFeedback(null);
         setShowHint(false);
@@ -243,11 +369,16 @@ function App() {
   async function submit(e, response) {
     e?.preventDefault();
     await run('Evaluating your answer', async () => {
-      const data = await submitWithRecovery(api, course.id, {
-        questionId: course.question.id,
-        answer: response?.answer ?? answer,
-        work: response?.work ?? work,
-      });
+      const data = await submitWithRecovery(
+        api,
+        activeCourse.id,
+        {
+          questionId: course.question.id,
+          answer: response?.answer ?? answer,
+          work: response?.work ?? work,
+        },
+        study?.scope,
+      );
       clearCourseDrafts(course.id);
       accept(data.course);
       setFeedback(data.feedback);
@@ -258,36 +389,41 @@ function App() {
     await run('Creating course', async () => {
       const c = await api('/courses', { name });
       setCourses((old) => [...old, c]);
-      setCourse(c);
+      setActiveCourse(c);
+      showStudy(null, c);
       setCreating(false);
       setName('');
-      setFeedback(null);
-      setTab('materials');
+      setTab('topics');
     });
   }
-  async function upload(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    await run('Reading document', async () => {
+  async function upload(event) {
+    const files = Array.from(event.target.files ?? []);
+    if (!files.length) return;
+    event.target.value = '';
+    await run('Reading files', async () => {
       const form = new FormData();
-      form.append('file', file);
-      accept(await api(`/courses/${course.id}/materials`, form));
+      for (const file of files) form.append('file', file);
+      accept(await api(`${studyPath}/materials`, form));
     });
-    e.target.value = '';
   }
   async function addSource(kind, body) {
     let saved = false;
     await run(
       kind === 'youtube' ? 'Importing transcript' : 'Saving notes',
       async () => {
-        accept(await api(`/courses/${course.id}/materials/${kind}`, body));
+        accept(await api(`${studyPath}/materials/${kind}`, body));
         saved = true;
       },
     );
     return saved;
   }
   const concepts = course?.concepts || [],
-    mastered = concepts.filter(isMastered).length,
+    progressConcepts = course?.exam
+      ? concepts.filter((c) =>
+          course.exam.objectives.some((o) => o.conceptId === c.id),
+        )
+      : concepts,
+    mastered = progressConcepts.filter(isMastered).length,
     accuracy = course?.attempts.length
       ? Math.round(
           (course.attempts.filter((a) => a.feedback.correct).length /
@@ -297,7 +433,10 @@ function App() {
       : null;
   const logs = course?.logs || [],
     latestPlan = [...logs].reverse().find((l) => l.stage === 'Plan');
-  const complete = concepts.length > 0 && mastered === concepts.length;
+  const complete = course?.readiness
+    ? course.readiness.covered === course.readiness.total &&
+      course.readiness.demonstrated === course.readiness.total
+    : concepts.length > 0 && mastered === concepts.length;
   return (
     <div
       className={`app-shell ${tab === 'practice' ? 'practice-mode' : tab === 'home' ? 'home-mode' : ''}`}
@@ -305,14 +444,14 @@ function App() {
       <a className="skip-link" href="#main-content">
         Skip to content
       </a>
-      <aside className="sidebar">
+      <aside className="sidebar sidebar-utility">
         <a
           href="#"
           className="brand"
           aria-label="Studyloop home"
           onClick={(e) => {
             e.preventDefault();
-            setTab('home');
+            navigate('home');
           }}
         >
           <span className="brand-mark">
@@ -323,26 +462,31 @@ function App() {
         <nav aria-label="Workspace navigation">
           {[
             ['home', GraduationCap, 'Home'],
-            ['practice', BookOpen, 'Practice'],
+            ['topics', FolderOpen, 'Topics'],
+            ['practice', BookOpen, study ? 'Practice' : 'General practice'],
             ['knowledge', Activity, 'Progress'],
             ['materials', FileText, 'Materials'],
             ['history', RotateCw, 'History'],
             ['manage', Settings2, 'Course settings'],
-          ].map(([id, Icon, label]) => (
-            <button
-              key={id}
-              className={tab === id ? 'nav-item active' : 'nav-item'}
-              onClick={() => setTab(id)}
-            >
-              <Icon size={18} />
-              {label}
-              {id === 'materials' && (
-                <span className="nav-count">
-                  {course?.materials.length || 0}
-                </span>
-              )}
-            </button>
-          ))}
+          ]
+            .filter(([id]) => id === 'home' || (course && tab !== 'home'))
+            .map(([id, Icon, label]) => (
+              <button
+                key={id}
+                className={`nav-item${tab === id ? ' active' : ''}${id === 'history' ? ' sidebar-utility-start' : ''}`}
+                aria-current={tab === id ? 'page' : undefined}
+                disabled={!!busy}
+                onClick={() => navigate(id)}
+              >
+                <Icon size={18} />
+                {label}
+                {id === 'materials' && (
+                  <span className="nav-count">
+                    {course?.materials.length || 0}
+                  </span>
+                )}
+              </button>
+            ))}
         </nav>
         <div className="sidebar-bottom">
           <button
@@ -361,42 +505,40 @@ function App() {
       <div className="main-shell">
         <header className="topbar">
           <>
-            <h1 className="header-welcome">
-              {tab === 'home'
-                ? 'Your study space'
-                : tab === 'manage'
-                  ? 'Course settings'
-                  : course?.name || 'Your learning space'}
-            </h1>
-            <div className="header-actions">
-              <div className="course-select">
-                <BookOpen size={17} />
-                <select
-                  aria-label="Select course"
-                  value={course?.id || ''}
-                  disabled={!!busy}
-                  onChange={(e) => changeCourse(e.target.value)}
+            {study ? (
+              <div className="study-scope-heading">
+                <p className="scope-course-name" id="study-scope-course">
+                  {activeCourse.name}
+                </p>
+                <h1
+                  className="header-welcome"
+                  aria-describedby="study-scope-course"
                 >
-                  {courses.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={14} />
+                  {study.name}
+                </h1>
               </div>
-              {tab !== 'practice' && (
-                <button
-                  className="header-create"
-                  aria-label="Create a course"
-                  onClick={() => setCreating(true)}
-                  disabled={!!busy}
-                >
-                  <Plus size={19} />
-                  <span>New course</span>
-                </button>
+            ) : (
+              <h1 className="header-welcome">
+                {tab === 'home'
+                  ? 'Your study space'
+                  : activeCourse?.name || 'Your study space'}
+              </h1>
+            )}
+            {course &&
+              !study &&
+              !['home', 'topics', 'practice'].includes(tab) && (
+                <div className="header-actions">
+                  <button
+                    className="header-create"
+                    aria-label="Create a course"
+                    onClick={() => setCreating(true)}
+                    disabled={!!busy}
+                  >
+                    <Plus size={19} />
+                    <span>New course</span>
+                  </button>
+                </div>
               )}
-            </div>
           </>
         </header>
         <main id="main-content" tabIndex={-1}>
@@ -412,8 +554,16 @@ function App() {
             <div className="empty-panel">
               <BookOpen size={30} />
               <h2>
-                {busy ? 'Opening your workspace…' : 'Your workspace is waiting'}
+                {busy
+                  ? 'Opening your workspace…'
+                  : 'Practice with your course materials'}
               </h2>
+              {!busy && !error && (
+                <p>
+                  Create a course, add notes or readings, and answer practice
+                  questions based on those materials.
+                </p>
+              )}
               <button
                 className="primary"
                 onClick={error ? load : () => setCreating(true)}
@@ -423,13 +573,22 @@ function App() {
               </button>
             </div>
           )}
-          {tab === 'home' && course && (
+          {tab === 'home' && activeCourse && (
             <Dashboard
               courses={courses}
-              onOpen={async (id, destination) => {
-                if (course?.id !== id) await changeCourse(id);
-                setTab(destination);
-              }}
+              busy={Boolean(busy)}
+              onCreate={() => setCreating(true)}
+              onOpen={openCourse}
+            />
+          )}
+          {tab === 'topics' && activeCourse && (
+            <CourseTopics
+              key={activeCourse.id}
+              course={activeCourse}
+              busy={busy}
+              onCreate={createStudyTopic}
+              onOpen={openStudy}
+              onGeneral={navigate}
             />
           )}
           {course && tab !== 'home' && (
@@ -443,9 +602,13 @@ function App() {
                     <div>
                       <strong>
                         {mastered}
-                        <span> / {concepts.length || '—'}</span>
+                        <span> / {progressConcepts.length || '—'}</span>
                       </strong>
-                      <small>Concepts mastered</small>
+                      <small>
+                        {course.exam
+                          ? 'Objectives demonstrated'
+                          : 'Concepts mastered'}
+                      </small>
                     </div>
                   </div>
                   <div>
@@ -478,7 +641,9 @@ function App() {
                   </div>
                 </div>
               )}
-              {course.sourcesChanged &&
+              {!study &&
+                course.sourcesChanged &&
+                tab !== 'topics' &&
                 tab !== 'materials' &&
                 tab !== 'practice' && (
                   <div className="source-stale-banner" role="status">
@@ -508,6 +673,9 @@ function App() {
                         <span className="topic-pill">
                           <span />
                           {course.question?.conceptName ||
+                            (feedback
+                              ? course.attempts.at(-1)?.conceptName
+                              : null) ||
                             (complete
                               ? 'Review complete'
                               : status?.mode === 'demo'
@@ -705,24 +873,34 @@ function App() {
                               : feedback.feedback}
                           </p>
                           <p className="feedback-next">
-                            {nextLearningStep(
-                              course.attempts.at(-1),
-                              concepts.find(
-                                (c) =>
-                                  c.id === course.attempts.at(-1)?.conceptId,
-                              ),
-                            )}
+                            {course.readiness
+                              ? `Next: ${course.readiness.recommendation.title}. ${course.readiness.recommendation.reason}`
+                              : nextLearningStep(
+                                  course.attempts.at(-1),
+                                  concepts.find(
+                                    (c) =>
+                                      c.id ===
+                                      course.attempts.at(-1)?.conceptId,
+                                  ),
+                                )}
                           </p>
+                          <ExamFeedback course={course} />
                           <button
                             className="primary"
                             disabled={!!busy}
-                            onClick={next}
+                            onClick={continueLearning}
                           >
                             {busy ? (
                               <LoaderCircle className="spin" size={17} />
                             ) : (
                               <>
-                                Continue learning <ArrowRight size={16} />
+                                {course.readiness &&
+                                ['materials', 'coverage'].includes(
+                                  course.readiness.recommendation.action,
+                                )
+                                  ? 'Check exam materials'
+                                  : 'Continue learning'}{' '}
+                                <ArrowRight size={16} />
                               </>
                             )}
                           </button>
@@ -744,6 +922,31 @@ function App() {
                             </div>
                           </details>
                         </div>
+                      ) : study && !study.materials.length ? (
+                        <div className="start-state">
+                          <h2>Add materials to start practicing</h2>
+                          <button
+                            className="primary"
+                            onClick={() =>
+                              navigate(
+                                study.studyKind === 'topic'
+                                  ? 'materials'
+                                  : 'topics',
+                              )
+                            }
+                          >
+                            {study.studyKind === 'topic'
+                              ? 'Open materials'
+                              : 'View topics'}
+                          </button>
+                        </div>
+                      ) : course.readiness ? (
+                        <ExamRecommendation
+                          course={course}
+                          busy={busy}
+                          onNavigate={setTab}
+                          onPractice={startExamPractice}
+                        />
                       ) : (
                         <div className="start-state">
                           <h2>
@@ -805,101 +1008,150 @@ function App() {
               )}
               {tab === 'knowledge' && (
                 <section className="wide-panel">
-                  <div className="section-title">
-                    <h2>Your progress</h2>
-                    <span>Based on your answers</span>
-                  </div>
-                  <p className="panel-intro">
-                    Master a topic with three consecutive independent correct
-                    answers, including a new application. Expand a topic’s
-                    evidence to see what the tutor observed.
-                  </p>
-                  {!concepts.length ? (
-                    <Empty text="Start a practice session to identify concepts." />
-                  ) : (
-                    concepts.map((c) => (
-                      <article className="model-row" key={c.id}>
-                        <div>
-                          <h3>{c.name}</h3>
-                          <p>{c.description}</p>
-                          {c.attempts > 0 ? (
-                            <>
-                              <div className="progress-track">
-                                <span
-                                  style={{ width: `${c.mastery * 100}%` }}
-                                />
-                              </div>
-                              <small>
-                                {Math.round(c.mastery * 100)}% estimated mastery
-                                · {c.streak}/3 independent correct · new
-                                application{' '}
-                                {c.transferPassed ? 'passed' : 'pending'} ·{' '}
-                                {c.attempts} answers
-                              </small>
-                            </>
-                          ) : (
-                            <small>Not assessed yet</small>
-                          )}
-                        </div>
-                        <div>
-                          <strong>What to work on</strong>
-                          {c.misconceptions.length ? (
-                            <ul>
-                              {c.misconceptions.map((m) => (
-                                <li key={m}>
-                                  {m.trim().toLowerCase() === 'uncertain'
-                                    ? 'Another answer is needed to confirm the difficulty.'
-                                    : m}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : (
-                            <p>No specific difficulty recorded.</p>
-                          )}
-                          {c.attempts > 0 && (
-                            <details>
-                              <summary>View answer evidence</summary>
-                              {course.attempts
-                                .filter((a) => a.conceptId === c.id)
-                                .map((a) => (
-                                  <div className="evidence" key={a.id}>
-                                    <strong>{a.prompt}</strong>
-                                    <p>{a.feedback.evidence}</p>
+                  <ExamProgress
+                    course={course}
+                    busy={busy}
+                    onNavigate={setTab}
+                    onPractice={startExamPractice}
+                  />
+                  <OtherCourseTopics exam={course.exam}>
+                    <div className="section-title">
+                      <h2>
+                        {course.exam ? 'Other course topics' : 'Your progress'}
+                      </h2>
+                      <span>Based on your answers</span>
+                    </div>
+                    <p className="panel-intro">
+                      Master a topic with three consecutive independent correct
+                      answers, including a new application. Expand a topic’s
+                      evidence to see what the tutor observed.
+                    </p>
+                    {!concepts.length ? (
+                      <Empty text="Start a practice session to identify concepts." />
+                    ) : (
+                      concepts
+                        .filter((c) => !course.exam || !c.examObjective)
+                        .map((c) => (
+                          <article className="model-row" key={c.id}>
+                            <div>
+                              <h3>{c.name}</h3>
+                              <p>{c.description}</p>
+                              {c.attempts > 0 ? (
+                                <>
+                                  <div className="progress-track">
+                                    <span
+                                      style={{
+                                        width: `${c.mastery * 100}%`,
+                                      }}
+                                    />
                                   </div>
-                                ))}
-                            </details>
-                          )}
-                        </div>
-                      </article>
-                    ))
-                  )}
+                                  <small>
+                                    {Math.round(c.mastery * 100)}% estimated
+                                    mastery · {c.streak}/3 independent correct ·
+                                    new application{' '}
+                                    {c.transferPassed ? 'passed' : 'pending'} ·{' '}
+                                    {c.attempts} answers
+                                  </small>
+                                </>
+                              ) : (
+                                <small>Not assessed yet</small>
+                              )}
+                            </div>
+                            <div>
+                              <strong>What to work on</strong>
+                              {c.misconceptions.length ? (
+                                <ul>
+                                  {c.misconceptions.map((m) => (
+                                    <li key={m}>
+                                      {m.trim().toLowerCase() === 'uncertain'
+                                        ? 'Another answer is needed to confirm the difficulty.'
+                                        : m}
+                                    </li>
+                                  ))}
+                                </ul>
+                              ) : (
+                                <p>No specific difficulty recorded.</p>
+                              )}
+                              {c.attempts > 0 && (
+                                <details>
+                                  <summary>View answer evidence</summary>
+                                  {course.attempts
+                                    .filter((a) => a.conceptId === c.id)
+                                    .map((a) => (
+                                      <div className="evidence" key={a.id}>
+                                        <strong>{a.prompt}</strong>
+                                        <p>{a.feedback.evidence}</p>
+                                      </div>
+                                    ))}
+                                </details>
+                              )}
+                            </div>
+                          </article>
+                        ))
+                    )}
+                  </OtherCourseTopics>
                 </section>
               )}
               {tab === 'materials' && (
                 <section className="wide-panel">
                   <div className="section-title">
-                    <h2>Course materials</h2>
-                    <span>{course.materials.length} / 10 sources</span>
+                    <h2>
+                      {study ? `${study.name} materials` : 'Course materials'}
+                    </h2>
+                    <span>
+                      {course.materials.length}
+                      {readOnlyMaterials ? '' : ` / ${MAX_SOURCES}`} sources
+                    </span>
                   </div>
-                  <p className="panel-intro">
-                    Upload a file, paste your notes, or import a YouTube
-                    transcript. The tutor uses these materials to ground your
-                    practice.
-                  </p>
-                  <MaterialInputs
-                    key={course.id}
-                    busy={busy}
-                    full={course.materials.length >= 10}
-                    onUpload={upload}
-                    onAdd={addSource}
-                  />
-                  <CourseManager
-                    key={course.id}
-                    course={course}
-                    busy={busy}
-                    onAction={manageCourse}
-                    mode="sources"
-                  />
+                  {readOnlyMaterials ? (
+                    <>
+                      <p className="panel-intro">
+                        {study.studyKind === 'review'
+                          ? 'Review uses materials from every topic and General materials.'
+                          : 'These materials come from the topics in this combination. Edit them in the original topics.'}
+                      </p>
+                      {course.materials.length ? (
+                        <ul className="topic-source-list">
+                          {course.materials.map((material) => (
+                            <li key={material.id}>{material.name}</li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <Empty text="Add materials to a topic to start studying." />
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <p className="panel-intro">
+                        Upload a file, paste your notes, or import a YouTube
+                        transcript. The tutor uses these materials to ground
+                        your practice.
+                      </p>
+                      <MaterialInputs
+                        key={course.id}
+                        busy={busy}
+                        full={course.materials.length >= MAX_SOURCES}
+                        onUpload={upload}
+                        onAdd={addSource}
+                        scopeLabel={study ? 'topic' : 'course'}
+                      />
+                      <CourseManager
+                        key={course.id}
+                        course={course}
+                        busy={busy}
+                        onAction={manageCourse}
+                        mode="sources"
+                      />
+                      {!study && (
+                        <ExamScope
+                          key={course.id}
+                          course={course}
+                          busy={busy}
+                          onAction={examAction}
+                        />
+                      )}
+                    </>
+                  )}
                   {course.materials.length > 0 && (
                     <button
                       className="primary materials-practice"
@@ -920,7 +1172,9 @@ function App() {
                     <p>
                       {status?.mode === 'demo'
                         ? 'Offline demo uses a fixed algebra syllabus. Your materials are saved and excerpts are displayed, but custom concept extraction and question generation require OpenRouter.'
-                        : 'Start practicing to identify topics from your materials. If you change materials later, use Update topics below your saved materials.'}
+                        : study
+                          ? 'Study concepts update when you next practice after changing the materials.'
+                          : 'Start practicing to identify topics from your materials. If you change materials later, use Update topics below your saved materials.'}
                     </p>
                   </div>
                 </section>
@@ -1011,11 +1265,13 @@ function App() {
           )}
           <footer>
             <span title="App-local usage includes conservative reservations for uncertain requests; other use of your key is not included.">
-              {status?.mode === 'demo'
-                ? 'Offline demo · No AI requests'
-                : status?.budget
-                  ? `App budget: $${status.budget.accountedUsd.toFixed(4)} / $${status.budget.limitUsd.toFixed(2)}`
-                  : 'OpenRouter · ' + status?.model}
+              {status?.ephemeral
+                ? 'Presentation demo · Resets when closed · No AI requests'
+                : status?.mode === 'demo'
+                  ? 'Offline demo · No AI requests'
+                  : status?.budget
+                    ? `App budget: $${status.budget.accountedUsd.toFixed(4)} / $${status.budget.limitUsd.toFixed(2)}`
+                    : 'OpenRouter · ' + status?.model}
             </span>
           </footer>
         </main>

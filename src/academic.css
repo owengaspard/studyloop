@@ -1142,3 +1142,196 @@ body {
     font-size: 9px;
   }
 }
+
+.home-course-picker {
+  max-width: 52rem;
+  margin-inline: auto;
+  color: var(--ink);
+}
+.home-course-picker h2,
+.home-course-picker p {
+  margin: 0;
+}
+.home-section-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.25rem 0.8rem;
+  margin-bottom: 1.08rem;
+}
+.home-section-heading h2 {
+  font-size: clamp(1.85rem, 3.2vw, 2.65rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.home-section-heading p {
+  grid-row: 2;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.home-text-button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding-inline: 0.65rem;
+  border-radius: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.home-text-button:hover:enabled,
+.home-open-course:hover:enabled {
+  background: color-mix(in srgb, var(--green) 12%, transparent);
+}
+.home-courses ul {
+  display: grid;
+  gap: 0.585rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.home-open-course {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem 1rem;
+  width: 100%;
+  padding: 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: left;
+}
+.home-course-name,
+.home-course-progress {
+  display: grid;
+  gap: 0.3rem;
+}
+.home-course-name strong {
+  font-size: clamp(1rem, 1.65vw, 1.25rem);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+.home-course-name small,
+.home-course-progress small {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.home-course-progress {
+  grid-row: 2;
+  grid-column: 1 / -1;
+}
+.home-course-progress progress {
+  width: 100%;
+  height: 0.42rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  appearance: none;
+  accent-color: var(--green);
+  background: var(--line);
+}
+.home-course-progress progress::-webkit-progress-bar {
+  background: var(--line);
+}
+.home-course-progress progress::-webkit-progress-value {
+  background: var(--green);
+}
+.home-course-progress progress::-moz-progress-bar {
+  background: var(--green);
+}
+.home-course-next {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.home-course-next svg {
+  flex: none;
+}
+.home-context {
+  max-width: 65ch;
+  margin-top: 1.75rem;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.home-context summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+@media (max-width: 410px) {
+  .home-section-heading p {
+    grid-column: 1 / -1;
+  }
+  .home-text-button {
+    grid-row: 1;
+  }
+}
+@media (max-width: 360px) {
+  .home-open-course {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-course-next {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+.sidebar.sidebar-utility .nav-item {
+  min-height: 44px;
+  padding-block: 0.4275rem;
+  color: var(--muted);
+}
+.sidebar.sidebar-utility .nav-item:hover,
+.sidebar.sidebar-utility .nav-item.active {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--green) 14%, transparent);
+}
+.sidebar.sidebar-utility .nav-item > svg {
+  flex: none;
+}
+@media (min-width: 751px) {
+  .sidebar.sidebar-utility {
+    overflow-y: auto;
+  }
+  .sidebar.sidebar-utility .brand {
+    margin-bottom: 1.5675rem;
+  }
+  .sidebar.sidebar-utility .nav-item:nth-child(3),
+  .sidebar.sidebar-utility .nav-item:last-child {
+    margin: 0;
+    border: 0;
+  }
+  .sidebar.sidebar-utility .sidebar-theme {
+    min-height: 44px;
+  }
+}
+@media (max-width: 750px) {
+  .sidebar.sidebar-utility .nav-item {
+    white-space: normal;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 751px) {
+  .sidebar.sidebar-utility nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.247rem;
+  }
+  .sidebar.sidebar-utility .nav-item.sidebar-utility-start {
+    margin-top: auto;
+  }
+  .sidebar.sidebar-utility .sidebar-bottom {
+    margin-top: 0.4275rem;
+    border-top: 1px solid var(--line);
+    padding-top: 0.55rem;
+  }
+}

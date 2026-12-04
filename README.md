@@ -2,12 +2,21 @@
 
 A local adaptive study prototype built with React/Vite, Express, and SQLite. Start without a key using the labeled algebra demo, then connect OpenRouter to extract course concepts, interpret student working, and generate targeted practice from uploaded notes.
 
+## Ready for study and demonstration
+
+- [Finals-week guide](docs/finals-week.md): start/resume, study flow, backups and recovery.
+- [Five-minute demo](docs/presentation-demo.md): isolated no-credit rehearsal and honest live-LLM demonstration.
+- [Architecture](docs/architecture.md): the bounded agent loop, learner model and safeguards.
+- `npm run check`: formatting, unit/API tests, production build and isolated browser rehearsal.
+- `npm run backup`: verified snapshots of saved course data and the spending ledger.
+- `npm run demo`: temporary algebra demonstration on port 3002; your real courses and key are not loaded.
+
 ## Run it
 
 Use **Node 24 LTS** (minimum 22.13) and npm. Run these commands in this project folder:
 
 ```sh
-npm install
+npm ci
 npm run dev
 ```
 
@@ -19,10 +28,10 @@ No key is needed for the offline demo. The starter algebra course includes sampl
 
 ### Connect your professor’s OpenRouter key
 
-1. Copy `.env.example` to `.env` in the project root:
+1. For a fresh installation, copy `.env.example` to `.env` in the project root. If `.env` already exists, keep it and edit it instead:
 
    ```sh
-   cp .env.example .env
+   cp -n .env.example .env
    ```
 
 2. Edit `.env` locally:
@@ -46,7 +55,9 @@ Keep the key in `.env`; never paste it into React code or a `VITE_` variable. Th
 ## What is implemented
 
 - Create and select courses.
-- Upload TXT, Markdown, and text-based PDF documents.
+- Confirm an editable exam-objective checklist from pasted objectives or a saved guide, or add objectives manually.
+- Separate confirmed material coverage from objective-specific practice evidence and follow a single recommended next step.
+- Upload TXT, Markdown, text-based PDF, and PowerPoint (.pptx) files. PowerPoint imports use text from the slides.
 - Paste titled plain-text notes directly into a course.
 - Import available YouTube captions as a study source, with a link back to the video.
 - Map concepts from documents in live mode.

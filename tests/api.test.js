@@ -3,6 +3,7 @@ import {
   MAX_COURSE_CHARACTERS,
 } from '../shared/limits.js';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { createApp } from '../server/app.js';
 import { createDb } from '../server/db.js';
@@ -568,4 +569,168 @@ test('lecture-length video imports in full, maps late topics, and resumes saved 
   assert.equal(resumed.data.question.conceptName, 'Photosynthesis');
   assert.equal(resumed.data.course.indexing.status, 'ready');
   assert.equal(offsets.filter((o) => o === 0).length, 1);
+});
+
+test('saved combined topics resolve current sources and keep scoped practice isolated', async (t) => {
+  const { request } = await fixture(t);
+  const legacy = (await request('/courses')).data.courses[0];
+  const path = `/courses/${legacy.id}`;
+  const createTopic = async (name, topicIds) => {
+    const response = await request(`${path}/topics`, { name, topicIds });
+    assert.equal(response.status, 201);
+    return response.data.topic.id;
+  };
+  const uploadNotes = (id, title) =>
+    request(`${path}/study/${id}/materials/text`, {
+      title,
+      text: 'An equation stays balanced when the same operation is applied to both sides.',
+    });
+  const alpha = await createTopic('Linear equations');
+  const beta = await createTopic('Factoring');
+  const other = await createTopic('Unselected topic');
+  assert.equal((await uploadNotes(alpha, 'Equations notes')).status, 201);
+  assert.equal((await uploadNotes(beta, 'Factoring notes')).status, 201);
+  assert.equal((await uploadNotes(other, 'Other notes')).status, 201);
+  const combined = await createTopic('Midterm review', [alpha, beta]);
+  assert.deepEqual(
+    (await request(`${path}/study/${combined}`)).data.materials.map(
+      (m) => m.name,
+    ),
+    ['Equations notes', 'Factoring notes'],
+  );
+  const practice = await request(`${path}/study/${combined}/next`, {});
+  assert.equal(practice.status, 200);
+  const questionId = practice.data.question.id;
+  assert.equal((await request(`${path}/study/${alpha}`)).data.question, null);
+  assert.equal(
+    (
+      await request(`${path}/study/${alpha}/answer`, {
+        questionId,
+        answer: '3',
+      })
+    ).status,
+    404,
+  );
+  assert.equal(
+    (
+      await request(`${path}/study/${combined}/answer`, {
+        questionId,
+        answer: '3',
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await request(`${path}/study/${combined}/next`, {})).status,
+    200,
+  );
+  await uploadNotes(beta, 'More factoring notes');
+  const refreshed = (await request(`${path}/study/${combined}`)).data;
+  assert.deepEqual(
+    refreshed.materials.map((m) => m.name),
+    ['Equations notes', 'Factoring notes', 'More factoring notes'],
+  );
+  assert.equal(refreshed.question, null);
+  assert.equal(refreshed.attempts.length, 1);
+  assert.deepEqual(
+    (await request(`${path}/study/review`)).data.materials.map((m) => m.name),
+    [
+      'Algebra field notes.md',
+      'Equations notes',
+      'Factoring notes',
+      'More factoring notes',
+      'Other notes',
+    ],
+  );
+  assert.deepEqual(
+    (await request(path)).data.materials.map((m) => m.name),
+    ['Algebra field notes.md'],
+  );
+  assert.equal((await uploadNotes(combined, 'Duplicate copy')).status, 400);
+  assert.equal(
+    (
+      await request(`${path}/topics`, {
+        name: 'Invalid',
+        topicIds: [alpha, alpha],
+      })
+    ).status,
+    400,
+  );
+});
+
+test('uploads several documents in one request and rejects invalid batches without saving them', async (t) => {
+  const { request, base } = await fixture(t);
+  const created = await request('/courses', { name: 'Batch uploads' });
+  const path = `/courses/${created.data.id}`;
+  const upload = (files) => {
+    const form = new FormData();
+    for (const name of files)
+      form.append(
+        'file',
+        new Blob(['A readable set of study notes for the topic.']),
+        name,
+      );
+    return fetch(`${base}${path}/materials`, { method: 'POST', body: form });
+  };
+
+  const accepted = await upload(['lecture.txt', 'summary.md']);
+  assert.equal(accepted.status, 201);
+  assert.deepEqual(
+    (await accepted.json()).materials.map((material) => material.name),
+    ['lecture.txt', 'summary.md'],
+  );
+
+  const rejected = await upload(['draft.txt', 'cover.png']);
+  assert.equal(rejected.status, 400);
+  assert.match((await rejected.json()).error, /cover\.png/);
+  assert.deepEqual(
+    (await request(path)).data.materials.map((material) => material.name),
+    ['lecture.txt', 'summary.md'],
+  );
+
+  const overLimit = await upload(
+    Array.from({ length: 9 }, (_, index) => `notes-${index}.txt`),
+  );
+  assert.equal(overLimit.status, 400);
+  assert.equal((await request(path)).data.materials.length, 2);
+});
+
+test('imports PowerPoint slide text in presentation order and rejects damaged decks', async (t) => {
+  const { request, db, base } = await fixture(t);
+  const { data: course } = await request('/courses', {
+    name: 'Slide materials',
+  });
+  const path = `/courses/${course.id}/materials`;
+  const slides = await readFile(
+    new URL('./fixtures/reordered-lecture.pptx', import.meta.url),
+  );
+  const form = new FormData();
+  form.append('file', new Blob([slides]), 'lecture.pptx');
+  form.append(
+    'file',
+    new Blob(['Readable notes to go with the presentation.']),
+    'notes.txt',
+  );
+  const response = await fetch(`${base}${path}`, {
+    method: 'POST',
+    body: form,
+  });
+  assert.equal(response.status, 201);
+  assert.deepEqual(
+    (await response.json()).materials.map((item) => item.name),
+    ['lecture.pptx', 'notes.txt'],
+  );
+  assert.equal(
+    db.get(course.id).materials[0].text,
+    'Slide 1\nStart here\nKeep both sides equal.\nAdd 3 & subtract 2.\n\nSlide 2\nFollow-up\nThese slides describe solving a linear equation.',
+  );
+  const broken = new FormData();
+  broken.append('file', new Blob([slides.subarray(0, 500)]), 'damaged.pptx');
+  const rejected = await fetch(`${base}${path}`, {
+    method: 'POST',
+    body: broken,
+  });
+  assert.equal(rejected.status, 400);
+  assert.match((await rejected.json()).error, /PowerPoint/);
+  assert.equal(db.get(course.id).materials.length, 2);
 });

@@ -2,11 +2,17 @@ import { useRef, useState } from 'react';
 import { MAX_SOURCE_CHARACTERS } from '../shared/limits.js';
 import { Upload, FileText, Video, LoaderCircle, Plus } from 'lucide-react';
 const modes = [
-  ['file', 'Upload file', Upload],
+  ['file', 'Upload files', Upload],
   ['text', 'Paste text', FileText],
   ['youtube', 'YouTube video', Video],
 ];
-export default function MaterialInputs({ busy, onUpload, onAdd, full }) {
+export default function MaterialInputs({
+  busy,
+  onUpload,
+  onAdd,
+  full,
+  scopeLabel = 'course',
+}) {
   const [mode, setMode] = useState('file'),
     [textTitle, setTextTitle] = useState(''),
     [text, setText] = useState(''),
@@ -48,7 +54,7 @@ export default function MaterialInputs({ busy, onUpload, onAdd, full }) {
       <div
         className="source-tabs"
         role="tablist"
-        aria-label="Add course material"
+        aria-label={`Add ${scopeLabel} material`}
       >
         {modes.map(([id, label, Icon], i) => (
           <button
@@ -75,7 +81,7 @@ export default function MaterialInputs({ busy, onUpload, onAdd, full }) {
       >
         {full && (
           <p className="source-limit" role="status">
-            This course has reached its limit of 10 sources.
+            This {scopeLabel} has reached its limit of 10 sources.
           </p>
         )}
         {mode === 'file' && (
@@ -87,16 +93,20 @@ export default function MaterialInputs({ busy, onUpload, onAdd, full }) {
             >
               <Upload size={27} />
               <strong>
-                {busy === 'Reading document'
-                  ? 'Reading your document…'
-                  : 'Choose a document'}
+                {busy === 'Reading files'
+                  ? 'Reading your files…'
+                  : 'Choose files'}
               </strong>
-              <span>TXT, Markdown, or text-based PDF · Up to 10 MB</span>
+              <span>
+                TXT, Markdown, text-based PDF, or PowerPoint (.pptx) · Up to 10
+                MB per file
+              </span>
             </button>
             <input
               ref={fileRef}
               type="file"
-              accept=".txt,.md,.pdf"
+              accept=".txt,.md,.pdf,.pptx"
+              multiple
               onChange={onUpload}
               hidden
             />

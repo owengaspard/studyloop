@@ -124,17 +124,47 @@ try {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}`);
   await page
-    .getByRole('heading', { name: 'Continue learning', exact: true })
+    .getByRole('heading', { name: 'Your courses', exact: true })
     .waitFor();
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-dashboard-final.png', import.meta.url),
+      new URL(
+        '../work/screenshots/studyloop-dashboard-final.png',
+        import.meta.url,
+      ),
     ),
     fullPage: true,
   });
-  const initialCourseId = await page
-    .locator('select[aria-label="Select course"]')
-    .inputValue();
+  const courseList = await page.request.get(
+    new URL('/api/courses', page.url()).href,
+  );
+  const initialCourseId = (await courseList.json()).courses.find(
+    (course) => course.name === 'Introductory algebra',
+  ).id;
+  const openAlgebra = async () => {
+    await page
+      .getByRole('button', { name: 'Open course: Introductory algebra' })
+      .click();
+    await page
+      .getByRole('button', { name: 'General practice', exact: true })
+      .click();
+  };
+  const home = () =>
+    page.getByRole('button', { name: 'Home', exact: true }).click();
+  const openDraftCourse = () =>
+    page
+      .getByRole('button', { name: 'Open course: Draft recovery course' })
+      .click();
+  assert.equal(
+    await page
+      .getByRole('button', { name: 'General practice', exact: true })
+      .count(),
+    0,
+  );
+  assert.equal(
+    await page.getByRole('combobox', { name: 'Select course' }).count(),
+    0,
+  );
   await page.keyboard.press('Tab');
   assert.equal(
     await page
@@ -149,7 +179,7 @@ try {
       .evaluate((el) => el === document.activeElement),
     true,
   );
-  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  await openAlgebra();
   await page.getByRole('button', { name: 'Start practicing' }).waitFor();
   const mappingGate = new Promise((resolve) => {
     releaseMapping = resolve;
@@ -198,18 +228,47 @@ try {
   );
   const secondCourse = await secondCourseResponse.json();
   await page.reload();
-  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.route(
+    `**/api/courses/${secondCourse.id}`,
+    (route) => route.abort('failed'),
+    { times: 1 },
+  );
+  await page
+    .getByRole('button', { name: 'Open course: Draft recovery course' })
+    .click();
+  await page.getByRole('alert').waitFor();
+  await page
+    .getByRole('heading', { name: 'Your courses', exact: true })
+    .waitFor();
+  assert.equal(
+    await page
+      .getByRole('button', { name: 'General practice', exact: true })
+      .count(),
+    0,
+    'Failed navigation keeps course tools out of Home',
+  );
+  await page.getByRole('button', { name: 'Dismiss error' }).click();
+  await openAlgebra();
   assert.equal(
     await page.getByLabel('Your answer', { exact: true }).inputValue(),
     'My unfinished answer',
   );
+  await home();
+  await openDraftCourse();
+  await page.getByRole('button', { name: 'Open general materials' }).click();
   await page
-    .getByRole('combobox', { name: 'Select course' })
-    .selectOption(secondCourse.id);
-  await page.getByRole('button', { name: 'Start practicing' }).waitFor();
+    .getByRole('heading', { name: 'Course materials', exact: true })
+    .waitFor();
+  await page.reload();
   await page
-    .getByRole('combobox', { name: 'Select course' })
-    .selectOption(initialCourseId);
+    .getByRole('heading', { name: 'Draft recovery course', level: 1 })
+    .waitFor();
+  await page
+    .getByRole('heading', { name: 'Course materials', exact: true })
+    .waitFor();
+  await home();
+  await openAlgebra();
   await page.getByLabel('Your answer', { exact: true }).waitFor();
   assert.equal(
     await page.getByLabel('Your answer', { exact: true }).inputValue(),
@@ -231,7 +290,9 @@ try {
     'My unfinished answer',
   );
   await page.reload();
-  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  await page
+    .getByRole('button', { name: 'General practice', exact: true })
+    .click();
   assert.equal(
     await page.getByLabel('Your answer', { exact: true }).inputValue(),
     'My unfinished answer',
@@ -352,7 +413,10 @@ try {
   );
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-practice-compact.png', import.meta.url),
+      new URL(
+        '../work/screenshots/studyloop-practice-compact.png',
+        import.meta.url,
+      ),
     ),
     fullPage: true,
   });
@@ -440,6 +504,7 @@ try {
   await page
     .getByRole('button', { name: 'Create course', exact: true })
     .click();
+  await page.getByRole('button', { name: 'Open general materials' }).click();
   await page.locator('input[type=file]').setInputFiles({
     name: 'cell-notes.md',
     mimeType: 'text/markdown',
@@ -517,14 +582,20 @@ try {
   );
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-materials-mobile.png', import.meta.url),
+      new URL(
+        '../work/screenshots/studyloop-materials-mobile.png',
+        import.meta.url,
+      ),
     ),
     fullPage: true,
   });
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-materials-desktop.png', import.meta.url),
+      new URL(
+        '../work/screenshots/studyloop-materials-desktop.png',
+        import.meta.url,
+      ),
     ),
     fullPage: true,
   });
@@ -537,9 +608,8 @@ try {
     .fill('Renamed browser course');
   await page.getByRole('button', { name: 'Rename course' }).click();
   await page
-    .getByRole('combobox', { name: 'Select course' })
-    .getByRole('option', { name: 'Renamed browser course' })
-    .waitFor({ state: 'attached' });
+    .getByRole('heading', { name: 'Renamed browser course', level: 1 })
+    .waitFor();
   const exportPath = await page
     .getByRole('link', { name: 'Export record' })
     .getAttribute('href');
@@ -567,15 +637,16 @@ try {
     .getByRole('button', { name: 'Reset practice', exact: true })
     .click();
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
-  await page
-    .getByRole('combobox', { name: 'Select course' })
-    .selectOption({ label: 'Introductory algebra' });
-  await page.getByRole('button', { name: 'Practice', exact: true }).click();
-  await page.getByRole('button', { name: 'Start practicing' }).click();
+  await home();
+  await openAlgebra();
+  await page.getByRole('heading', { name: 'That’s a step forward.' }).waitFor();
+  await page.reload();
+  await page.getByRole('heading', { name: 'That’s a step forward.' }).waitFor();
+  await page.getByRole('button', { name: 'Continue learning' }).click();
   await page.getByLabel('Your answer', { exact: true }).waitFor();
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-practice.png', import.meta.url),
+      new URL('../work/screenshots/studyloop-practice.png', import.meta.url),
     ),
     fullPage: true,
   });
@@ -641,9 +712,9 @@ try {
       .count(),
     0,
   );
-  await page.getByRole('button', { name: 'Home', exact: true }).click();
+  await home();
   await page.getByRole('switch', { name: 'Dark mode', exact: true }).click();
-  await page.getByRole('button', { name: 'Practice', exact: true }).click();
+  await openAlgebra();
   await assertStudyContrast();
   const targetSizes = await page
     .locator('.sidebar-theme,.hint-button,.dont-know,.answer-actions .primary')
@@ -659,33 +730,13 @@ try {
     JSON.stringify(targetSizes),
   );
   await page.getByRole('button', { name: 'Home', exact: true }).click();
-  const metricColors = await page
-    .locator('.metric-card')
-    .first()
-    .evaluate((el) => ({
-      text: getComputedStyle(el.querySelector('strong')).color,
-      background: getComputedStyle(el).backgroundColor,
-    }));
-  const luminance = (color) => {
-    const rgb = color
-      .match(/[\d.]+/g)
-      .slice(0, 3)
-      .map(Number)
-      .map((v) => {
-        v /= 255;
-        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
-      });
-    return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
-  };
-  assert.ok(
-    (luminance(metricColors.text) + 0.05) /
-      (luminance(metricColors.background) + 0.05) >=
-      4.5,
-    'Dark dashboard numbers must be legible',
-  );
+  await assertStudyContrast();
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-simplified-dark.png', import.meta.url),
+      new URL(
+        '../work/screenshots/studyloop-simplified-dark.png',
+        import.meta.url,
+      ),
     ),
     fullPage: true,
   });
@@ -699,7 +750,7 @@ try {
   await page.getByRole('dialog').waitFor({ state: 'hidden' });
   await page.screenshot({
     path: fileURLToPath(
-      new URL('../../../work/studyloop-mobile.png', import.meta.url),
+      new URL('../work/screenshots/studyloop-mobile.png', import.meta.url),
     ),
     fullPage: true,
   });
@@ -723,6 +774,35 @@ try {
     false,
     'Live budget meter should fit mobile',
   );
+  const restricted = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+  });
+  const restrictedErrors = [];
+  restricted.on('pageerror', (error) => restrictedErrors.push(error.message));
+  await restricted.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new DOMException('Storage blocked', 'SecurityError');
+      },
+    }),
+  );
+  await restricted.goto(page.url());
+  await restricted
+    .getByRole('heading', { name: 'Your courses', exact: true })
+    .waitFor();
+  await restricted
+    .getByRole('button', { name: 'Open course: Introductory algebra' })
+    .click();
+  await restricted
+    .getByRole('button', { name: 'General practice', exact: true })
+    .click();
+  await restricted.locator('.question-card').waitFor();
+  assert.deepEqual(
+    restrictedErrors,
+    [],
+    'Restricted browser storage must not crash the study app',
+  );
+  await restricted.close();
   assert.deepEqual(errors, []);
   console.log(
     'PASS: browser study loop, saved-response recovery, knowledge evidence, history, course creation, upload, switching, mobile layout and dialog.',

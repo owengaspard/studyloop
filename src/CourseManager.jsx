@@ -155,7 +155,7 @@ export default function CourseManager({
           ) : (
             <p className="cm-description">No sources added yet.</p>
           )}
-          {course.sourcesChanged && (
+          {course.sourcesChanged && !course.scope && (
             <div className="cm-stale" role="status">
               <strong>Update topics from your materials</strong>
               <p>

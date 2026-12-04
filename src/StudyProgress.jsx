@@ -3,7 +3,11 @@ import { isMastered } from '../shared/tutoring.js';
 import { learningMilestone, topicEvidence } from './learning-status.js';
 
 export default function StudyProgress({ course }) {
-  const topics = course.concepts;
+  const topics = course.exam
+    ? course.concepts.filter((c) =>
+        course.exam.objectives.some((o) => o.conceptId === c.id),
+      )
+    : course.concepts;
   if (!topics.length) return null;
   const mastered = topics.filter(isMastered).length;
   const currentId =

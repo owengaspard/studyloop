@@ -6,9 +6,16 @@ import {
   MAX_SOURCES,
 } from '../shared/limits.js';
 const fail = (message) => Object.assign(new Error(message), { status: 400 });
-export function requireSourceRoom(course) {
-  if (course.materials.length >= MAX_SOURCES)
-    throw fail('This prototype supports up to 10 sources per course.');
+export function requireSourceRoom(course, count = 1) {
+  const remaining = MAX_SOURCES - course.materials.length;
+  if (remaining <= 0)
+    throw fail(
+      `This prototype supports up to ${MAX_SOURCES} sources per ${course.scope ? 'topic' : 'course'}.`,
+    );
+  if (count > remaining)
+    throw fail(
+      `Choose at most ${remaining} more ${remaining === 1 ? 'file' : 'files'}.`,
+    );
 }
 export function appendSource(course, source) {
   requireSourceRoom(course);
@@ -26,7 +33,7 @@ export function appendSource(course, source) {
     MAX_COURSE_CHARACTERS
   )
     throw fail(
-      `Course materials exceed ${MAX_COURSE_CHARACTERS.toLocaleString('en-US')} characters. Add the remaining sources to another course.`,
+      `Materials exceed ${MAX_COURSE_CHARACTERS.toLocaleString('en-US')} characters. Add the remaining sources to another ${course.scope ? 'topic' : 'course'}.`,
     );
   const material = {
     ...source,

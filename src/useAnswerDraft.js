@@ -1,16 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { draftKey, pruneDrafts, readDraft, saveDraft } from './drafts.js';
-
-// Access inside try/catch in the storage helpers, including restricted browsers.
-const storage = {
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, value) => window.localStorage.setItem(key, value),
-  removeItem: (key) => window.localStorage.removeItem(key),
-  get length() {
-    return window.localStorage.length;
-  },
-  key: (index) => window.localStorage.key(index),
-};
+import { browserStorage as storage } from './workspace-state.js';
 
 export default function useAnswerDraft(courseId, questionId) {
   const key = draftKey(courseId, questionId);
