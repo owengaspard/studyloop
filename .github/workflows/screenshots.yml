@@ -12,6 +12,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Last revision before missing source files were referenced.
+          ref: 0fad82eed572918f1b662e8e57aaf6e498b2c857
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -52,10 +55,9 @@ jobs:
               console.log('Captured ' + name);
             }
             await page.goto('http://127.0.0.1:' + server.address().port);
-            await page.getByRole('heading', { name: 'Your courses', exact: true }).waitFor();
+            await page.getByRole('heading', { name: 'Continue learning', exact: true }).waitFor();
             await capture('01-dashboard');
-            await button('Open course: Introductory algebra').click();
-            await button('General practice').click();
+            await button('Practice').click();
             await button('Start practicing').click();
             await answer.waitFor();
             await capture('02-practice');
@@ -75,7 +77,7 @@ jobs:
             await page.getByRole('heading', { name: 'Course materials', exact: true }).waitFor();
             await capture('07-course-materials');
             await button('Home').click();
-            await page.getByRole('heading', { name: 'Your courses', exact: true }).waitFor();
+            await page.getByRole('heading', { name: 'Continue learning', exact: true }).waitFor();
             await page.getByRole('switch', { name: 'Dark mode', exact: true }).click();
             await capture('08-dark-mode');
             await page.setViewportSize({ width: 390, height: 844 });
@@ -90,7 +92,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: studyloop-screenshots
+          name: studyloop-screenshots-0fad82e
           path: screenshots/*.png
           retention-days: 30
           if-no-files-found: error
