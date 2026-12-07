@@ -1,0 +1,96 @@
+name: Capture App Screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [presentation-screenshots]
+    paths: ['.github/workflows/screenshots.yml']
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Capture screenshots
+        run: |
+          mkdir -p screenshots
+          node --input-type=module <<'EOF'
+          import { chromium } from '@playwright/test';
+          import express from 'express';
+          import path from 'node:path';
+          import { createApp } from './server/app.js';
+          import { createDb } from './server/db.js';
+          import { createAgent } from './server/agent.js';
+          const db = createDb(':memory:');
+          const app = createApp({ db, agent: createAgent({ key: '', model: '' }) });
+          const dist = path.resolve('dist');
+          app.use(express.static(dist));
+          app.get('/{*path}', (_, res) => res.sendFile(path.join(dist, 'index.html')));
+          const server = app.listen(0, '127.0.0.1');
+          await new Promise(resolve => server.once('listening', resolve));
+          let browser;
+          try {
+            browser = await chromium.launch({ headless: true });
+            const page = await browser.newPage({
+              viewport: { width: 1600, height: 1000 },
+              deviceScaleFactor: 2, colorScheme: 'light'
+            });
+            page.setDefaultTimeout(15000);
+            const button = (name) => page.getByRole('button', { name, exact: true });
+            const answer = page.getByLabel('Your answer', { exact: true });
+            async function capture(name) {
+              await page.evaluate(() => document.fonts.ready);
+              await page.screenshot({ path: 'screenshots/' + name + '.png', fullPage: true, animations: 'disabled' });
+              console.log('Captured ' + name);
+            }
+            await page.goto('http://127.0.0.1:' + server.address().port);
+            await page.getByRole('heading', { name: 'Your courses', exact: true }).waitFor();
+            await capture('01-dashboard');
+            await button('Open course: Introductory algebra').click();
+            await button('General practice').click();
+            await button('Start practicing').click();
+            await answer.waitFor();
+            await capture('02-practice');
+            await answer.fill('x = 7');
+            await button('Check my answer').click();
+            await page.locator('.feedback-wrap h2').waitFor();
+            await capture('03-answer-feedback');
+            await button('Continue learning').click();
+            await answer.waitFor();
+            await capture('04-adaptive-practice');
+            await button('Progress').click();
+            await capture('05-learning-progress');
+            await button('History').click();
+            await page.locator('.attempt').first().waitFor();
+            await capture('06-answer-history');
+            await page.getByRole('button', { name: /^Materials/ }).click();
+            await page.getByRole('heading', { name: 'Course materials', exact: true }).waitFor();
+            await capture('07-course-materials');
+            await button('Home').click();
+            await page.getByRole('heading', { name: 'Your courses', exact: true }).waitFor();
+            await page.getByRole('switch', { name: 'Dark mode', exact: true }).click();
+            await capture('08-dark-mode');
+            await page.setViewportSize({ width: 390, height: 844 });
+            await capture('09-mobile-dashboard');
+          } finally {
+            await browser?.close();
+            await new Promise(resolve => server.close(resolve));
+            db.close();
+          }
+          EOF
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studyloop-screenshots
+          path: screenshots/*.png
+          retention-days: 30
+          if-no-files-found: error
